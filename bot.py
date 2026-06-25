@@ -1,3 +1,4 @@
+import asyncio
 import logging
 
 from telegram import ReplyKeyboardMarkup, Update
@@ -503,10 +504,18 @@ def build_application() -> Application:
     return app
 
 
+def _ensure_event_loop() -> None:
+    try:
+        asyncio.get_event_loop()
+    except RuntimeError:
+        asyncio.set_event_loop(asyncio.new_event_loop())
+
+
 def main() -> None:
     if not TELEGRAM_BOT_TOKEN:
         raise SystemExit("TELEGRAM_BOT_TOKEN is not set. Copy .env.example to .env")
 
+    _ensure_event_loop()
     app = build_application()
 
     if BOT_MODE == "polling":
